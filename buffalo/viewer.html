@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>RoadWatch · Buffalo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eff2f3;
+      color: #162e39;
+      font:
+        14px -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    }
+    header,
+    .line,
+    .bar,
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #dae1e3;
+      padding: 16px 3vw;
+    }
+    b {
+      font-weight: 650;
+    }
+    .brand {
+      font-size: 22px;
+      letter-spacing: -1px;
+    }
+    .grow {
+      flex: 1;
+    }
+    main {
+      max-width: 1600px;
+      margin: auto;
+      padding: 22px 3vw;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 28px;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 19px;
+      letter-spacing: -0.4px;
+    }
+    small,
+    .muted {
+      color: #59717c;
+      font-size: 12px;
+    }
+    button,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+    button,
+    select {
+      cursor: pointer;
+      border: 1px solid #d7dfe2;
+      background: white;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-weight: 600;
+    }
+    button:hover {
+      filter: brightness(0.94);
+    }
+    .primary {
+      background: #086e61;
+      border: none;
+      color: white;
+    }
+    .tag {
+      color: #086e61;
+      background: #e0f5ed;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .card {
+      border: 1px solid #dbe2e5;
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 2px 4px #19313a06;
+    }
+    #map {
+      position: relative;
+      background: #112935;
+      height: clamp(510px, 65vh, 820px);
+      color: white;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .legend,
+    .zoom,
+    #tip {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: #10232eea;
+      border: 1px solid #ffffff26;
+      border-radius: 10px;
+      padding: 13px;
+    }
+    .legend {
+      width: 154px;
+      font-size: 12px;
+    }
+    .legend label {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    input {
+      accent-color: #0e9d85;
+      margin: 0;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .zoom {
+      left: auto;
+      right: 16px;
+      display: grid;
+      padding: 2px;
+    }
+    .zoom button {
+      background: none;
+      color: white;
+      border: none;
+      font-size: 19px;
+    }
+    .zoom button:hover {
+      background: #32505d;
+    }
+    #tip {
+      top: auto;
+      bottom: 12px;
+      max-width: 85%;
+      font-size: 12px;
+      pointer-events: none;
+    }
+    .bar {
+      padding: 14px 17px;
+    }
+    .controls {
+      padding: 16px;
+      border-top: 1px solid #dde5e7;
+      flex-wrap: wrap;
+    }
+    input[type="range"] {
+      flex: 1;
+      min-width: 80px;
+      width: 100%;
+    }
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .pad {
+      padding: 17px;
+    }
+    .label {
+      font-size: 11px;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      font-weight: bold;
+      color: #657d86;
+    }
+    #detail {
+      margin: 12px 0;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      max-height: 160px;
+      overflow: auto;
+    }
+    #detail h2 {
+      margin: 3px 0;
+    }
+    #detail p {
+      margin-top: 6px;
+    }
+    .gallery {
+      flex: 1;
+    }
+    #photo {
+      background: #112935;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: contain;
+      border-radius: 9px;
+      margin: 13px 0;
+      cursor: zoom-in;
+    }
+    #strip {
+      display: flex;
+      overflow: auto;
+      gap: 5px;
+      padding: 5px 0 9px;
+    }
+    #strip button {
+      padding: 2px;
+      border: 2px solid transparent;
+    }
+    #strip img {
+      display: block;
+      width: 60px;
+      height: 38px;
+      background: #142a36;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+    #strip .selected {
+      border-color: #108272;
+    }
+    dialog {
+      width: min(94vw, 510px);
+      border: none;
+      padding: 24px;
+      border-radius: 15px;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #051b27a6;
+    }
+    textarea {
+      width: 100%;
+      height: 195px;
+      padding: 10px;
+      line-height: 1.6;
+      margin: 15px 0;
+      border: 1px solid #bfcdd0;
+      border-radius: 8px;
+    }
+    #large {
+      width: min(94vw, 940px);
+    }
+    #large img {
+      width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+    }
+    details {
+      line-height: 1.7;
+      margin-top: 14px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #weather {
+      text-align: right;
+    }
+    .line {
+      flex-wrap: wrap;
+    }
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .legend {
+        top: 7px;
+        left: 7px;
+        padding: 8px;
+        width: auto;
+      }
+      .legend label {
+        margin-top: 6px;
+      }
+      .legend span.grow,
+      .legend small {
+        display: none;
+      }
+      #map {
+        height: 560px;
+      }
+      .bar {
+        flex-wrap: wrap;
+      }
+      header .muted {
+        display: none;
+      }
+      h1 {
+        font-size: 23px;
+      }
+      #weather {
+        text-align: left;
+      }
+      .controls {
+        gap: 8px;
+      }
+    }
+  </style>
+  <header>
+    <svg width="34" height="34" viewBox="0 0 34 34">
+      <rect width="34" height="34" rx="9" fill="#086e61" />
+      <path d="M6 27L13 7H21L28 27" fill="white" />
+      <path
+        stroke="#086e61"
+        stroke-width="2"
+        stroke-dasharray="5 3"
+        d="M17 10V28"
+      /></svg
+    ><b class="brand">RoadWatch</b
+    ><span class="muted"> / &nbsp; Buffalo, NY</span><span class="grow"></span
+    ><span class="tag">● &nbsp; Offline demo</span>
+  </header>
+  <main>
+    <div class="line">
+      <h1>Buffalo road conditions</h1>
+      <span class="grow"></span>
+      <div id="weather"></div>
+    </div>
+    <div class="grid">
+      <section class="card">
+        <div class="bar">
+          <b>Citywide map</b><span class="grow"></span><span id="counts"></span>
+          <select id="filter" aria-label="Report status">
+            <option>All statuses</option>
+            <option>New</option>
+            <option>In Progress</option>
+            <option>Closed</option>
+          </select>
+        </div>
+        <div id="map">
+          <canvas
+            aria-label="Buffalo map. Drag to pan, scroll to zoom and select markers for details."
+          ></canvas>
+          <div class="legend">
+            <b>Map layers</b>
+            <div id="layers"></div>
+          </div>
+          <div class="zoom">
+            <button id="plus" aria-label="Zoom in">+</button
+            ><button id="minus" aria-label="Zoom out">−</button
+            ><button id="reset" title="Fit Buffalo" aria-label="Fit Buffalo">
+              ⌖
+            </button>
+          </div>
+          <div id="tip">Select a marker · Drag to pan · Scroll to zoom</div>
+        </div>
+        <div class="controls">
+          <button class="primary" id="play">▶ Replay</button><b id="date"></b
+          ><input
+            type="range"
+            min="1"
+            id="time"
+            aria-label="311 report timeline"
+          /><select id="rate" aria-label="Replay speed">
+            <option value="1">1×</option>
+            <option value="3">3×</option>
+            <option value="8">8×</option>
+          </select>
+        </div>
+      </section>
+      <aside>
+        <section class="card pad">
+          <div class="line">
+            <span class="label">Selection</span><span class="grow"></span
+            ><button id="prev" aria-label="Previous hazard">‹</button
+            ><button id="next" aria-label="Next hazard">›</button>
+          </div>
+          <div id="detail"></div>
+          <button class="primary" id="review">Review 311 draft →</button>
+        </section>
+        <section class="card pad gallery">
+          <div class="line">
+            <h2>Frame gallery</h2>
+            <span class="grow"></span><small id="idx"></small>
+          </div>
+          <img id="photo" alt="Buffalo road frame" />
+          <div class="line">
+            <button id="film">▶ Play</button><small id="stamp"></small>
+          </div>
+          <div id="strip"></div>
+          <small
+            >Buffalo GoPro footage · No verified location link to individual
+            reports.</small
+          >
+        </section>
+      </aside>
+    </div>
+    <details class="muted">
+      <summary>Data sources, dates &amp; coverage</summary>
+      Buffalo city extent with margins (42.82–42.97° N, 78.96–78.79° W),
+      including neighboring areas. Roads, water and city boundary from Census
+      TIGER/Line 2024. Map symbols show approximate locations. Zoom in to
+      separate nearby points.<br />
+      The timeline replays geolocated Buffalo 311 pothole requests created in
+      2024, with status at export. Same-street requests within 30 m and seven
+      days of the first report are grouped. These are reports, not verified
+      damage. NOAA Buffalo Niagara airport daily means and precipitation follow
+      the selected day.<br />
+      Independent overlays stay fixed during replay. 511NY traffic and camera
+      snapshot (December 2026), NHTSA FARS fatal crashes (2023), and US DOT
+      National Bridge Inventory. A traffic line is represented by its first
+      in-bounds vertex. No live updates or automatic submissions.
+    </details>
+  </main>
+  <dialog id="draft">
+    <div class="line">
+      <h2>Review 311 draft</h2>
+      <span class="grow"></span
+      ><button onclick="this.closest('dialog').close()">Close</button>
+    </div>
+    <p style="margin-top: 14px">
+      Check whether the issue still exists and avoid duplicate reports. Edits
+      stay on this device. Nothing is submitted.
+    </p>
+    <textarea aria-label="Draft text"></textarea
+    ><button class="primary" id="save">Download draft</button>
+  </dialog>
+  <dialog id="large">
+    <button onclick="this.closest('dialog').close()">Close</button
+    ><img alt="Enlarged Buffalo road frame" />
+  </dialog>
+  <script>
+    const D = __CITY__;
+    const $ = (s) => document.querySelector(s),
+      canvas = $("canvas"),
+      ctx = canvas.getContext("2d");
+    const colors = {
+      311: "#ffbe59",
+      "511NY": "#ff797c",
+      Crashes: "#ef9dff",
+      Bridges: "#64d6fb",
+      Cameras: "#59dfbe",
+      Roads: "#a5b9c4",
+    };
+    let active = new Set(["311", "511NY", "Crashes", "Roads"]),
+      groups = [],
+      selected,
+      marks = [],
+      zoom = 1,
+      dx = 0,
+      dy = 0,
+      timer,
+      film,
+      frame = 0;
+    const [west, south, east, north] = D.bounds,
+      time = $("#time");
+    time.max = time.value = D.reports.length;
+    time.value = time.max;
+    for (const [key, color] of Object.entries(colors)) {
+      const label = document.createElement("label");
+      label.innerHTML =
+        '<input type="checkbox"><i class="dot"></i>' +
+        key +
+        '<span class="grow"></span><small></small>';
+      label.querySelector("i").style.background = color;
+      label.querySelector("small").textContent =
+        key === "311"
+          ? D.reports.length
+          : key === "Roads"
+            ? D.roads.length
+            : D.context.filter((p) => p[0] === key).length;
+      const input = label.firstChild;
+      input.checked = active.has(key);
+      input.onchange = () => {
+        input.checked ? active.add(key) : active.delete(key);
+        update();
+      };
+      $("#layers").append(label);
+    }
+    function draw() {
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight,
+        k = devicePixelRatio;
+      canvas.width = w * k;
+      canvas.height = h * k;
+      ctx.scale(k, k);
+      const s =
+        zoom *
+        Math.min(
+          (w - 22) / ((east - west) * 0.733),
+          (h - 28) / (north - south),
+        );
+      const xy = ([x, y]) => [
+        w / 2 + dx + (x - (west + east) / 2) * s * 0.733,
+        h / 2 + dy + ((north + south) / 2 - y) * s,
+      ];
+      function path(points) {
+        points.forEach((p, i) => ctx[i ? "lineTo" : "moveTo"](...xy(p)));
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(
+        ...xy([west, north]),
+        (east - west) * 0.733 * s,
+        (north - south) * s,
+      );
+      ctx.clip();
+      ctx.fillStyle = "#203b46";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#0b283a";
+      for (const p of D.water) {
+        ctx.beginPath();
+        path(p);
+        ctx.fill();
+      }
+      if (active.has("Roads")) {
+        for (const major of [false, true]) {
+          ctx.beginPath();
+          for (const [, code, p] of D.roads)
+            if (["S1100", "S1200"].includes(code) === major) path(p);
+          ctx.strokeStyle = major ? "#a2b5b9" : "#506973";
+          ctx.lineWidth = (major ? 1.65 : 0.66) * Math.sqrt(zoom);
+          ctx.stroke();
+        }
+        if (zoom > 2) {
+          const used = new Set();
+          ctx.fillStyle = "white";
+          ctx.font = "11px sans-serif";
+          for (const [name, , p] of D.roads) {
+            const [x, y] = xy(p[Math.floor(p.length / 2)]),
+              cell = Math.floor(x / 105) + "," + Math.floor(y / 45);
+            if (name && x > 0 && x < w && y > 0 && y < h && !used.has(cell)) {
+              ctx.fillText(name, x, y);
+              used.add(cell);
+            }
+          }
+        }
+      }
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#acc8c7";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      D.boundary.forEach(path);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (zoom < 2) {
+        ctx.fillStyle = "#87adbf";
+        ctx.font = "italic 14px Georgia";
+        ctx.fillText("Lake Erie", ...xy([-78.95, 42.86]));
+      }
+      ctx.restore();
+      marks = [];
+      for (const item of [...groups, ...D.context]) {
+        const [key, x, y] = item;
+        if (!active.has(key)) continue;
+        const [a, b] = xy([x, y]);
+        if (a < 0 || a > w || b < 0 || b > h) continue;
+        marks.push([a, b, item]);
+        ctx.beginPath();
+        ctx.fillStyle = colors[key];
+        ctx.strokeStyle = "#122b38";
+        ctx.lineWidth = 1;
+        ctx.arc(
+          a,
+          b,
+          key === "311"
+            ? Math.min(6, 2.3 + Math.log2(item[4].length) + zoom * 0.28)
+            : 5,
+          0,
+          7,
+        );
+        ctx.fill();
+        ctx.stroke();
+      }
+      if (selected && active.has(selected[0])) {
+        ctx.beginPath();
+        ctx.arc(...xy(selected.slice(1, 3)), 10, 0, 7);
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+    function show(item) {
+      selected = item;
+      const el = $("#detail");
+      el.replaceChildren();
+      function line(tag, text) {
+        const node = document.createElement(tag);
+        node.textContent = text;
+        el.append(node);
+      }
+      $("#review").hidden = !item || item[0] !== "311";
+      if (!item) line("p", "Select a marker or enable a layer.");
+      else {
+        const [key, x, y, title, info] = item;
+        line("small", key === "311" ? "Buffalo 311 · Pothole" : key);
+        line("h2", title);
+        line("small", y.toFixed(5) + ", " + x.toFixed(5));
+        if (key === "311")
+          for (const r of info)
+            line("p", "#" + r[0] + " · " + r[1].slice(0, 10) + " · " + r[6]);
+        else line("p", info);
+      }
+      draw();
+    }
+    function update() {
+      const slice = D.reports.slice(0, +time.value),
+        day = slice.at(-1)[1].slice(0, 10),
+        wx = D.weather[day];
+      $("#date").textContent = new Date(day + "T12:00").toLocaleDateString(
+        "en-US",
+        { month: "short", day: "numeric", year: "numeric" },
+      );
+      $("#weather").textContent = wx
+        ? "BUF  ·  " +
+          wx[0] +
+          " °F mean  ·  " +
+          (wx[1] === 99.99
+            ? "No precipitation data"
+            : wx[1] + " in precipitation")
+        : "Weather unavailable";
+      const set = new Map();
+      let count = 0;
+      for (const r of slice) {
+        if ($("#filter").selectedIndex && r[6] !== $("#filter").value) continue;
+        if (!set.has(r[7])) set.set(r[7], ["311", r[4], r[5], r[2], [], r[7]]);
+        set.get(r[7])[4].push(r);
+        count++;
+      }
+      groups = active.has("311") ? [...set.values()] : [];
+      $("#counts").textContent =
+        groups.length + " sites · " + (groups.length ? count : 0) + " reports";
+      show(groups.at(-1) || D.context.find((p) => active.has(p[0])));
+    }
+    $("#filter").onchange = update;
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      $("#play").textContent = "▶ Replay";
+    }
+    time.oninput = () => {
+      stop();
+      update();
+    };
+    $("#play").onclick = () => {
+      if (timer) return stop();
+      if (+time.value === +time.max) time.value = 1;
+      $("#play").textContent = "Ⅱ Pause";
+      update();
+      timer = setInterval(() => {
+        time.value = +time.value + 5 * $("#rate").value;
+        update();
+        if (time.value === time.max) stop();
+      }, 160);
+    };
+    function choose(dir) {
+      stop();
+      if (groups.length)
+        show(
+          groups[
+            (groups.indexOf(selected) + dir + groups.length) % groups.length
+          ],
+        );
+    }
+    $("#prev").onclick = () => choose(-1);
+    $("#next").onclick = () => choose(1);
+    function scale(f, x = 0, y = 0) {
+      const z = Math.min(32, Math.max(1, zoom * f));
+      dx = x + ((dx - x) * z) / zoom;
+      dy = y + ((dy - y) * z) / zoom;
+      zoom = z;
+      if (z === 1) dx = dy = 0;
+      draw();
+    }
+    $("#plus").onclick = () => scale(1.6);
+    $("#minus").onclick = () => scale(0.625);
+    $("#reset").onclick = () => scale(0);
+    canvas.onwheel = (e) => {
+      e.preventDefault();
+      scale(
+        e.deltaY > 0 ? 0.8 : 1.25,
+        e.offsetX - canvas.clientWidth / 2,
+        e.offsetY - canvas.clientHeight / 2,
+      );
+    };
+    let drag;
+    canvas.onpointerdown = (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      drag = [e.offsetX, e.offsetY, dx, dy];
+    };
+    canvas.onpointermove = (e) => {
+      if (drag) {
+        dx = drag[2] + e.offsetX - drag[0];
+        dy = drag[3] + e.offsetY - drag[1];
+        draw();
+      }
+    };
+    canvas.onpointercancel = () => (drag = null);
+    canvas.onpointerup = (e) => {
+      if (drag && Math.hypot(dx - drag[2], dy - drag[3]) < 5) {
+        let hit,
+          dist = 13;
+        for (const [x, y, item] of marks) {
+          let d = Math.hypot(e.offsetX - x, e.offsetY - y);
+          if (d <= dist) {
+            hit = item;
+            dist = d;
+          }
+        }
+        if (hit) {
+          stop();
+          show(hit);
+          $("#tip").textContent = hit[0] + " · " + hit[3];
+        }
+      }
+      drag = null;
+    };
+    $("#review").onclick = () => {
+      stop();
+      const [, x, y, street, rows] = selected;
+      $("textarea").value = [
+        "Buffalo 311 — Pothole follow-up for review",
+        street + " (" + y.toFixed(5) + ", " + x.toFixed(5) + ")",
+        ...rows.map(
+          (r) =>
+            "Existing case #" +
+            r[0] +
+            " — " +
+            r[6] +
+            " (" +
+            r[1].slice(0, 10) +
+            ")",
+        ),
+        "",
+        "Please verify current pavement conditions at this location.",
+        "Current observations: ",
+      ].join("\n");
+      $("#draft").showModal();
+    };
+    $("#save").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([$("textarea").value], { type: "text/plain" }),
+      );
+      a.download = "Buffalo-311-draft.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    function display(i) {
+      frame = i;
+      const [name, t, jpeg] = D.frames[i];
+      $("#photo").src = "data:image/jpeg;base64," + jpeg;
+      $("#idx").textContent = i + 1 + " / " + D.frames.length;
+      $("#stamp").textContent =
+        name.split("/").pop() + " · " + t.toFixed(2) + " s";
+      [...$("#strip").children].forEach((el, n) =>
+        el.classList.toggle("selected", n === i),
+      );
+      $("#strip").scrollLeft = Math.max(0, i * 68 - 110);
+    }
+    function pause() {
+      clearInterval(film);
+      film = null;
+      $("#film").textContent = "▶ Play";
+    }
+    D.frames.forEach(([name, t, jpeg], i) => {
+      const b = document.createElement("button");
+      b.innerHTML =
+        '<img alt="Frame ' +
+        (i + 1) +
+        '" src="data:image/jpeg;base64,' +
+        jpeg +
+        '">';
+      b.onclick = () => {
+        pause();
+        display(i);
+      };
+      $("#strip").append(b);
+    });
+    $("#film").onclick = () => {
+      if (film) return pause();
+      $("#film").textContent = "Ⅱ Pause";
+      film = setInterval(() => display((frame + 1) % D.frames.length), 500);
+    };
+    $("#photo").onclick = () => {
+      pause();
+      $("#large img").src = $("#photo").src;
+      $("#large").showModal();
+    };
+    if (D.frames.length) display(0);
+    else $(".gallery").textContent = "No frames supplied for this build.";
+    new ResizeObserver(draw).observe(canvas);
+    update();
+  </script>
+</html>

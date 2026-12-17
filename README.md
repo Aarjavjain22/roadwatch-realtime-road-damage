@@ -1,5 +1,7 @@
 # RoadWatch — Streaming Reliability & Observability Platform
 
+**[Buffalo offline demo](buffalo/README.md)** · Standalone HTML, SQLite and a streaming ZIP sampler for low-disk machines.
+
 **RoadWatch** is an end-to-end **streaming reliability and observability platform** for real-time road-infrastructure analytics. It continuously ingests image frames, runs YOLOv8s inference, moves versioned events through Kafka, validates and persists them, and processes live aggregates with Spark Structured Streaming — while **Prometheus and Grafana expose pipeline health, throughput, consumer lag, p95 latency, failures, data-quality rejects, and service liveness from end to end**.
 
 The primary engineering focus is making the streaming system **observable, replayable, and recoverable**, so engineers can quickly understand what is happening across the pipeline as continuous frames move from ingestion through inference, event processing, persistence, and analytics.

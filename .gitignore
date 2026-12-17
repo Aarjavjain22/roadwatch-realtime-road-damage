@@ -42,3 +42,7 @@ crash.log
 Thumbs.db
 .vscode/
 .idea/
+
+# Generated offline handoff
+roadwatch_buffalo.db*
+RoadWatch_Buffalo_Demo.html
